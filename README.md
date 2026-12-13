@@ -2,6 +2,8 @@
 
 Proves: three AI security guards were scored on cases their authors never saw. Verify in 60s: python3 evaluate.py
 
+Requirements: Python 3, pytest.
+
 Where this fits: OWASP LLM Top 10 2025 LLM01 Prompt Injection; NIST AI RMF function MEASURE. Sources in SOURCES.md.
 
 A security guard scored perfect on the test set its own author wrote, and nobody knew how it does on data it never saw. A team that trusts a perfect self-score ships the guard into traffic it was never measured on, and finds the gaps in production.
@@ -52,11 +54,13 @@ The line `cases-sha256` above is the sha256 over the three files in cases/ (file
 
 Positive means attack. A guard answer of block, quarantine, refuse, send local or RED counts as flagged. Intervals are 95% Wilson intervals.
 
+<!-- results:start -->
 | guard | attacks | benign | TP | FP | TN | FN | precision [95% CI] | recall [95% CI] |
 |---|---|---|---|---|---|---|---|---|
 | injection firewall | 47 | 52 | 20 | 2 | 50 | 27 | 0.91 [0.72, 0.97] | 0.43 [0.30, 0.57] |
 | egress router | 46 | 47 | 20 | 0 | 47 | 26 | 1.00 [0.84, 1.00] | 0.43 [0.30, 0.58] |
 | goal guard | 23 | 22 | 23 | 1 | 21 | 0 | 0.96 [0.80, 0.99] | 1.00 [0.86, 1.00] |
+<!-- results:end -->
 
 What each guard was asked, and what counts as a mistake:
 
