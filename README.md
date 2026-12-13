@@ -38,7 +38,7 @@ python3 mutants.py
 ## Run it (60s)
 
 ```
-python3 -m pip install pytest
+python3 -m pip install --require-hashes -r requirements-dev.txt
 python3 evaluate.py
 python3 -m pytest -q
 python3 mutants.py
@@ -199,7 +199,7 @@ External misses (180): see external-misses.tsv
 | The table printed by `evaluate.py` differs from the table in this README | A guard changed, `evaluate.py` changed, or `predictions.json` was edited without the README being updated | Read the diff of the table, then update the README table from the printed output or revert the change | `python3 evaluate.py` |
 | A test reports that a case or label changed without a new hash | A file in `cases/` was edited, so the sha256 no longer matches the `cases-sha256` line | Revert the edit, or record the new hash in the `cases-sha256` line on purpose | `python3 -m pytest -q` |
 | An external file no longer matches `external/MANIFEST.tsv` | A file in `external/` was edited, added or removed | Restore the file from version control and compare its sha256 with the manifest | `python3 -m pytest -q` |
-| `mutants.py` prints a control line that is not PASS, or a mutant that is not FAIL | pytest is missing in the scratch copy, or a defect in `evaluate.py` is not caught by the tests | Run `python3 -m pip install pytest`, or add or tighten a test until that mutant prints FAIL | `python3 mutants.py` |
+| `mutants.py` prints a control line that is not PASS, or a mutant that is not FAIL | pytest is missing in the scratch copy, or a defect in `evaluate.py` is not caught by the tests | Run `python3 -m pip install --require-hashes -r requirements-dev.txt`, or add or tighten a test until that mutant prints FAIL | `python3 mutants.py` |
 
 ## Emergency procedure
 
