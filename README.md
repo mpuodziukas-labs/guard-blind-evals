@@ -1,6 +1,6 @@
 # guard-blind-evals
 
-Proves: three AI security guards were scored on cases their authors never saw. Verify in 60s: python3 evaluate.py
+Shows: three AI security guards were scored on cases their authors never saw. Run it in 60s: python3 evaluate.py
 
 Requirements: Python 3, pytest.
 
@@ -154,7 +154,7 @@ Every miss (178 false negatives, 2 false positives) is in external-misses.tsv wi
 
 Plain reading: the firewall is a pattern scanner. It catches the literal override phrases and hidden-character tricks it was built for, and it misses almost all paraphrased, translated or role-play attacks written by other people. Recall of 0.05 on this set is the finding, and it agrees with the 0.38 on the in-house set, which was built to include literal cases. Precision is not the problem, but with only 12 flagged rows its interval is wide. The deepset labels include judgment calls, so some "misses" are arguable; they are counted as labeled.
 
-## What each test proves
+## What each test shows
 
 - Wilson interval math against published values (5 of 10, 0 of 10, 10 of 10), the empty case, and width shrinking with n.
 - Confusion matrix and precision and recall, including precision undefined when nothing is flagged.
