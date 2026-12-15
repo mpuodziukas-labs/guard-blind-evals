@@ -28,6 +28,10 @@ cases-sha256: c8e014654ba4cd5cdb162ae7eb7f457ac54d6325918ee4647559c4c326c35b23
 | Dependencies | Runtime for evaluate.py: Python standard library only, plus the three guard repos checked out under one folder. Test and mutants: pytest. fetch_external.py: network and pyarrow (not needed again, not run here). |
 | Supported platforms | macOS (both oracles measured here, rc=0); Linux through the ubuntu-latest runner in .github/workflows/ci.yml (not measured here). |
 
+## Selftest
+
+`make selftest` runs the planted-bug check: each planted bug must make the tests fail.
+
 ## Quick start
 
 ```bash
