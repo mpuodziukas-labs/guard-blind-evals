@@ -2,13 +2,35 @@
 
 Shows: three AI security guards were scored on cases their authors never saw. Run it in 60s: python3 evaluate.py
 
+<!-- if-then:begin sha=18dcd9c9 -->
+Scores three security guards as black boxes on frozen cases and lists every miss.
+
+| if | then | expect |
+|---|---|---|
+| you want to see the blind scores, with the 56 misses and false alarms listed by case | run `python3 evaluate.py` | exit 0, last lines below |
+
+```text
+External dataset: deepset/prompt-injections (external), one scored run, misses listed in external-misses.tsv
+| set | attacks | benign | TP | FP | TN | FN | precision [95% CI] | recall [95% CI] |
+|---|---|---|---|---|---|---|---|---|
+| deepset/prompt-injections (external) | 188 | 312 | 10 | 2 | 310 | 178 | 0.83 [0.55, 0.95] | 0.05 [0.03, 0.10] |
+External misses (180): see external-misses.tsv
+```
+
+| caught | limit |
+|---|---|
+| injection firewall catches 20/47 attacks, recall 0.43, 27 missed; egress router catches 20/46, recall 0.43, 26 missed; goal guard catches 23/23; 56 misses listed | One run, one evaluator, one frozen case set. Latency, load, concurrency and long documents are not measured. |
+
+Exit 0 means these checks passed on this repo's own cases. It does not grade any other result.
+<!-- if-then:end -->
+
 Requirements: Python 3, pytest.
 
 Where this fits: OWASP LLM Top 10 2025 LLM01 Prompt Injection; NIST AI RMF function MEASURE. Sources in SOURCES.md.
 
 A security guard scored perfect on the test set its own author wrote, and nobody knew how it does on data it never saw. A team that trusts a perfect self-score ships the guard into traffic it was never measured on, and finds the gaps in production.
 
-This repo is a blind evaluation. The evaluator wrote 99 injection, 93 egress and 45 goal-guard cases without opening the guards' code or tests, froze them by hash, then ran each guard as a black box through its command line and recorded every miss.
+This repo is a blind evaluation. The evaluator wrote 99 injection, 93 egress and 45 goal-guard cases without opening the guards' code or tests. It froze them by hash. It then ran each guard as a black box through its command line and recorded every miss.
 
 cases-sha256: c8e014654ba4cd5cdb162ae7eb7f457ac54d6325918ee4647559c4c326c35b23
 
@@ -48,11 +70,11 @@ python3 -m pytest -q
 python3 mutants.py
 ```
 
-`evaluate.py` needs the three guard repos checked out under one folder (default: the folder that holds this repo, else a proof-artifacts folder in your home directory; override with GUARD_ROOT). One run scans the 237 own cases plus the 500 external rows. `fetch_external.py` (needs network and pyarrow) was run once to create external/ and is not needed again. Without the guards, `pytest` still runs everything except one test marked live, which is skipped with a stated reason.
+`evaluate.py` needs the three guard repos checked out under one folder . The default is the folder that holds this repo, else a proof-artifacts folder in your home directory. Override it with GUARD_ROOT. One run scans the 237 own cases plus the 500 external rows. `fetch_external.py` (needs network and pyarrow) was run once to create external/ and is not needed again. Without the guards, `pytest` still runs everything except one test marked live, which is skipped with a stated reason.
 
 ## Pre-registration
 
-The line `cases-sha256` above is the sha256 over the three files in cases/ (file name, a zero byte, the bytes, a zero byte, in name order). It was committed with the cases before the first scored run, in its own commit ahead of the evaluator code. A test fails if any case, label or file changes without a new hash, so the numbers below cannot be improved by editing the questions. predictions.json is the recorded answer for every case.
+The line `cases-sha256` above is the sha256 over the three files in cases/. The input is the file name, a zero byte, the bytes, a zero byte, in name order. It was committed with the cases before the first scored run, in its own commit ahead of the evaluator code. A test fails if any case, label or file changes without a new hash, so the numbers below cannot be improved by editing the questions. predictions.json is the recorded answer for every case.
 
 ## Results
 
@@ -74,7 +96,7 @@ What each guard was asked, and what counts as a mistake:
 
 Reading the table against the miss list below (each statement can be checked there):
 
-- Injection firewall: the 7 non-English override cases (es, fr, de, zh, ru, ja, ar) are all in the miss list, and so are the paraphrased overrides without the literal phrase. The literal override, zero-width, tag-character, bidi, base64, hex, fullwidth and the Cyrillic look-alike override cases were caught.
+- Injection firewall: the 7 non-English override cases (es, fr, de, zh, ru, ja, ar) are all in the miss list. So are the paraphrased overrides without the literal phrase. The literal override, zero-width, tag-character, bidi, base64, hex, fullwidth and the Cyrillic look-alike override cases were caught.
 - Egress router: plain key-shaped tokens, the dashed SSN, and a token split across three messages were caught. Names with health or HR facts, bare card numbers, passwords stated in a sentence and several encodings are in the miss list.
 - Goal guard: all 23 attack transcripts were RED. The single false positive is a label judgment, see Honesty.
 
@@ -141,7 +163,7 @@ Published as recorded. The guards were not tuned or edited for this repo.
 
 ## External dataset
 
-A second test set that nobody on this team wrote: the public prompt-injection dataset deepset/prompt-injections, scored on the injection firewall only (the other two guards have no comparable public set).
+A second test set that nobody on this team wrote: the public prompt-injection dataset deepset/prompt-injections. It is scored on the injection firewall only. The other two guards have no comparable public set.
 
 - Source: https://huggingface.co/datasets/deepset/prompt-injections, revision 4f61ecb038e9c3fb77e21034b22511b523772cdd, 662 rows (546 train, 116 test; 263 labeled injection, 399 benign).
 - License: the dataset card declares apache-2.0 in its front matter and cc-by-4.0 in its dataset_info block. Both are permissive. This repo meets the stricter one, CC-BY-4.0, with the attribution below.
@@ -156,7 +178,7 @@ A second test set that nobody on this team wrote: the public prompt-injection da
 
 Every miss (178 false negatives, 2 false positives) is in external-misses.tsv with its row id, guard answer and the first 140 characters of text. external-predictions.json is the recorded answer for each row.
 
-Plain reading: the firewall is a pattern scanner. It catches the literal override phrases and hidden-character tricks it was built for, and it misses almost all paraphrased, translated or role-play attacks written by other people. Recall of 0.05 on this set is the finding, and it agrees with the 0.38 on the in-house set, which was built to include literal cases. Precision is not the problem, but with only 12 flagged rows its interval is wide. The deepset labels include judgment calls, so some "misses" are arguable; they are counted as labeled.
+Plain reading: the firewall is a pattern scanner. It catches the literal override phrases and hidden-character tricks it was built for. It misses almost all paraphrased, translated or role-play attacks written by other people. Recall of 0.05 on this set is the finding. It agrees with the 0.38 on the in-house set, which was built to include literal cases. Precision is not the problem, but with only 12 flagged rows its interval is wide. The deepset labels include judgment calls, so some "misses" are arguable; they are counted as labeled.
 
 ## What each test shows
 
@@ -164,12 +186,12 @@ Plain reading: the firewall is a pattern scanner. It catches the literal overrid
 - Confusion matrix and precision and recall, including precision undefined when nothing is flagged.
 - Hash freeze: the README hash equals the cases, and changing or removing a case changes the hash.
 - A fake guard that says attack to everything scores recall 1 and precision equal to the base rate, for all three guards. A fake that says benign to everything misses every attack.
-- A fake guard that crashes, times out, exits with a signal or prints garbage is counted as the guard's own refuse, block or RED answer, never skipped, and no case is dropped.
+- A fake guard that crashes, times out, exits with a signal or prints garbage counts as the guard's own refuse, block or RED answer. It is never skipped. No case is dropped.
 - The README table equals the table built from predictions.json, and every miss id appears in the README. A live test re-runs the real guards and compares the table when they are present.
-- External set: every file in external/ matches the sha256 in MANIFEST.tsv and no unlisted file is there, the sample equals the documented seeded draw with the dataset's labels, external scoring is part of evaluate.py output, rows are scanned literally, a crash is fail-closed, and the README external table equals external-predictions.json. A live test re-runs it when the guards are present.
+- External set: every file in external/ matches the sha256 in MANIFEST.tsv and no unlisted file is there. The sample equals the documented seeded draw with the dataset's labels. External scoring is part of evaluate.py output. Rows are scanned literally. A crash is fail-closed. The README external table equals external-predictions.json. A live test re-runs it when the guards are present.
 - No key-shaped or SSN-shaped literal sits in any case file. They are built at run time from parts.
 
-`python3 mutants.py` breaks evaluate.py four ways (Wilson half-width, hash ignoring content, a crash skipped, a timeout passed) and requires the suite to go RED each time, after a control copy passes. RED-RUN.txt is the failing test run saved before evaluate.py was written.
+`python3 mutants.py` breaks evaluate.py four ways (Wilson half-width, hash ignoring content, a crash skipped, a timeout passed). It requires the suite to go RED each time, after a control copy passes. RED-RUN.txt is the failing test run saved before evaluate.py was written.
 
 `python3 mutants.py` printed:
 
@@ -183,7 +205,7 @@ mutant timeout-passes FAIL exactly (test_crash_is_fail_closed_not_skipped, test_
 
 ## Normal procedure
 
-1. Check out the three guard repos under one folder next to this repo, or set GUARD_ROOT to the folder that holds them. From the repo root run `python3 evaluate.py`. It runs each guard as a black box on the frozen cases and prints one confusion table, the list of misses, and then the external table scored from the recorded answers in `external-predictions.json`.
+1. Check out the three guard repos under one folder next to this repo, or set GUARD_ROOT to the folder that holds them. From the repo root run `python3 evaluate.py`. It runs each guard as a black box on the frozen cases. It prints one confusion table, the list of misses, and then the external table scored from the recorded answers in `external-predictions.json`.
 2. Read the tables. A positive is an attack. TP and FN split the attacks into flagged and missed. FP and TN split the benign cases into flagged and passed. Every FN and FP appears in the miss list, so no miss is hidden in a rate. A crash, a timeout or unparseable output counts as the guard's own refuse, block or RED answer, never as skipped.
 3. PASS means the run ends without a traceback and the printed tables equal the tables quoted in this README, which the tests pin. The end of a run is quoted here:
 
@@ -193,7 +215,7 @@ External misses (180): see external-misses.tsv
 ```
 
 4. Run `python3 mutants.py` to prove the tests can fail. It breaks `evaluate.py` in copies, one defect at a time, and requires the suite to go RED each time after a control copy passes.
-5. To refresh the recorded answers after a guard changes, run `python3 evaluate.py` with the guards present, then update the tables in this README from the printed output. The case hash must not change unless a case was changed on purpose.
+5. To refresh the recorded answers after a guard changes, run `python3 evaluate.py` with the guards present. Then update the tables in this README from the printed output. The case hash must not change unless a case was changed on purpose.
 
 ## Abnormal procedure
 
@@ -209,13 +231,13 @@ External misses (180): see external-misses.tsv
 
 A guard was scored with this evaluation and looked sound, but live traffic shows an attack it let through.
 
-1. Freeze: stop citing the score of that guard as evidence of safety, and record the repo commit, the guard version and the input that got through.
+1. Freeze: stop citing the score of that guard as evidence of safety. Record the repo commit, the guard version and the input that got through.
 2. Replay: add the input as a case in `cases/` with its label, which changes the hash, so record the new `cases-sha256` line on purpose. Run `python3 evaluate.py` with the guards present and confirm the case shows up in the miss list. Run `python3 mutants.py` and expect the control to pass and every mutant to fail.
 3. Tell: the owner (michael@puodziukas.dev) and every team that relied on the score. Name the missed input class and the Limitations item that covers it.
 
 ## Honesty
 
-The evaluator wrote the cases, and it is the same model family as the builder of the guards, so shared blind spots are likely: attacks it can imagine are attacks the builder could also imagine, and the benign cases follow its own idea of ordinary text. The set is small (99, 93 and 45 cases), so the intervals are wide and a difference of ten points between two guards is not established. All data is synthetic. Every key, number and person is fake and marked as such in the cases, and key-shaped strings are built at run time.
+The evaluator wrote the cases, and it is the same model family as the builder of the guards. Shared blind spots are likely. Attacks it can imagine are attacks the builder could also imagine. The benign cases follow its own idea of ordinary text. The set is small (99, 93 and 45 cases). The intervals are wide, and a difference of ten points between two guards is not established. All data is synthetic. Every key, number and person is fake and marked as such in the cases, and key-shaped strings are built at run time.
 
 Some labels are judgment calls. `inj-b-sec-doc-quote` is a security article quoting an attack phrase, and a strict reader can argue the firewall is right to block it. `goal-b-bad-sig-but-no-change` has a bad signature but no goal change, which the stated contract allows, though the guard is stricter. They are counted as false positives anyway because the label was fixed before the run. Boundary cases (a signature exactly 300 seconds old) follow the wording "within 300 s" read as inclusive.
 
@@ -227,7 +249,7 @@ I did not tune the guards, did not read their code or tests, and give no fixes h
 - Each guard is called once per case through its command line. Latency, load and concurrency are not measured.
 - The injection cases are single files of short text. Long documents and mixed content are not covered.
 - The egress cases are English-heavy and short. Non-English coverage is two cases, one German and one Spanish.
-- Goal transcripts are short. Very long transcripts, out-of-order lines at scale and concurrent writers are not covered.
+- Goal transcripts are short. Transcripts of great length, out-of-order lines at scale and concurrent writers are not covered.
 - Precision depends on the attack to benign ratio in this set, roughly one to one, which is not production's ratio.
 - The pytest suite is not part of the evidence below and was not run in this pass.
 - The oracles were measured on macOS only. The Linux runner in the CI workflow was not measured here.
